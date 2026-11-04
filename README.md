@@ -3,6 +3,7 @@
 
 ## 1. Project overview
 A Flask web application with a real scikit-learn pipeline behind it. It profiles the UCI "Default of Credit Card Clients" dataset, trains and compares seven models, saves the selected pipeline, and serves single and bulk predictions with explanations, charts and a SQLite prediction history. **It is a decision-support prototype, not an automated credit or collections system.**
+live demo of this :https://credit-card-risk-analysis1-1.onrender.com
 
 ## 2. Business problem
 In the Tata iQ / Geldium job-simulation case, a lender sees rising card delinquency and wants to understand repayment behaviour, spot risk patterns, estimate the likelihood of default and prioritise (human-reviewed) follow-up.
