@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Estimate which credit-card accounts are most likely to miss next month's payment.</h1>
+    <p class="lead mt-3">A full-stack machine-learning prototype for collections teams: explore repayment history, compare models trained on real data, score individual customers or whole files, and see why the model scored them that way.</p>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('predict') }}">Score a customer</a>
+      <a class="btn btn-outline-primary btn-lg" href="{{ url_for('dashboard') }}">Open dashboard</a>
+      <a class="btn btn-outline-primary btn-lg" href="{{ url_for('models') }}">Model evaluation</a>
+    </div>
+  </div>
+  <aside class="model-card" aria-live="polite">
+    <h2 class="h6 mb-3">Deployed model (measured on held-out test data)</h2>
+    <dl id="home-card"><dt>Status</dt><dd>Loading…</dd></dl>
+    <p class="small text-muted mt-3 mb-0" id="home-note"></p>
+  </aside>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel h-100"><h2>The business problem</h2>
+    <p>Geldium, the fictional lender in the Tata iQ job-simulation case, sees more credit-card payments going delinquent. Collections teams have limited time, so they need an evidence-based way to see which accounts deserve earlier, gentler follow-up.</p>
+    <p class="mb-0">This project asks a narrower question on public data: <em>given six months of repayment, bill and payment history, how likely is an account to default next month?</em> Answers are decision support for a human reviewer, never an automatic action.</p></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2>The dataset</h2>
+    <p>"Default of Credit Card Clients" (UCI repository, Kaggle copy): 30,000 customers of a Taiwanese card issuer, 23 input fields (credit limit, demographics, six months of repayment status, bills and payments) and one outcome: default next month (1) or not (0).</p>
+    <p class="mb-0"><strong>Limitation:</strong> these are 2005 Taiwanese customers, not present-day Indian customers, and not Geldium's data. Do not read the results as valid for any other population.</p></div></div>
+</div>
+
+<section class="panel mt-4"><h2>How the workflow runs</h2>
+  <ol class="flow mb-0">
+    <li><b>Inspect</b>Schema, missing values, duplicates, class balance</li>
+    <li><b>Explore</b>Default rates by repayment, limit, age</li>
+    <li><b>Split</b>Stratified train/test; test set held back</li>
+    <li><b>Train</b>Seven candidates, 5-fold cross-validation</li>
+    <li><b>Select</b>By cross-validated ROC-AUC, not accuracy</li>
+    <li><b>Threshold</b>Cost-based, from training predictions</li>
+    <li><b>Serve</b>Saved pipeline behind a Flask API</li>
+  </ol></section>
+
+<section class="panel mt-4"><h2>Where to go next</h2>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-3"><a href="{{ url_for('dashboard') }}"><strong>Dashboard</strong></a><p class="small text-muted mb-0">Actual historical outcomes, kept separate from model predictions.</p></div>
+    <div class="col-md-6 col-lg-3"><a href="{{ url_for('batch') }}"><strong>Bulk CSV</strong></a><p class="small text-muted mb-0">Validate and score a file; download results.</p></div>
+    <div class="col-md-6 col-lg-3"><a href="{{ url_for('explain') }}"><strong>Explainability</strong></a><p class="small text-muted mb-0">Global importance and per-customer drivers.</p></div>
+    <div class="col-md-6 col-lg-3"><a href="{{ url_for('about') }}"><strong>About &amp; responsible use</strong></a><p class="small text-muted mb-0">Scope, provenance, fairness and limits.</p></div>
+  </div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

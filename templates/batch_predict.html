@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-1">Bulk CSV prediction</h1>
+<p class="text-muted">Upload a CSV with one customer per row. Required columns are the 23 model inputs (<span class="code">PAY_1</span> is accepted for <span class="code">PAY_0</span>). An <span class="code">ID</span> column is carried through to the results; a target column, if present, is ignored.</p>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <label class="dropzone d-block" id="drop" for="file">
+        <strong>Choose a CSV file</strong> or drop it here<br><span class="small text-muted">.csv only, up to {{ max_upload_mb|int }} MB. Rows with missing or invalid values are rejected and listed, never silently filled in.</span>
+        <input type="file" id="file" accept=".csv,text/csv" class="visually-hidden">
+      </label>
+      <div class="mt-2 small" id="fname"></div>
+      <div class="d-flex gap-2 align-items-center mt-3"><button class="btn btn-primary" id="run" disabled>Run predictions</button><span class="spinner-border spinner-border-sm d-none" id="spin" role="status"><span class="visually-hidden">Working…</span></span></div>
+      <div id="msg" class="alert d-none mt-3"></div>
+    </div>
+  </div>
+  <div class="col-lg-5"><div class="panel"><h2>Required columns</h2><p class="small mb-0" id="cols">Loading…</p></div></div>
+</div>
+<section id="out" class="d-none mt-4">
+  <div class="panel mb-4"><div class="d-flex flex-wrap justify-content-between align-items-center mb-3"><h2 class="mb-0">Summary</h2><button class="btn btn-outline-primary" id="dl">Download results CSV</button></div>
+    <div class="row g-3" id="sum"></div></div>
+  <div class="row g-4"><div class="col-lg-6"><div class="panel"><h2>Risk categories</h2><div class="chart-box"><canvas id="c-r"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Probability distribution</h2><div class="chart-box"><canvas id="c-p"></canvas></div></div></div></div>
+  <div class="panel mt-4"><h2>Rows rejected by validation</h2><div id="errs" class="table-responsive"></div></div>
+  <div class="panel mt-4"><h2>First 50 results</h2><div class="table-responsive" id="prev"></div></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/batch.js') }}"></script>{% endblock %}

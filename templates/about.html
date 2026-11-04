@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-3">About this project</h1>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel h-100"><h2>Business case and independence</h2>
+    <p>The brief comes from the Tata iQ / Geldium financial-analytics job simulation (TCS-related GenAI-Powered Data Analytics): a lender facing rising credit-card delinquency wants to understand repayment behaviour and prioritise follow-up.</p>
+    <p class="mb-0">This web application is a <strong>personal, independent extension</strong>. It uses a public Kaggle/UCI dataset, <em>not</em> Geldium's data. It was not built by, delivered to, used by or endorsed by TCS, Tata iQ or Geldium.</p></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2>Dataset and its limits</h2>
+    <p>UCI "Default of Credit Card Clients": 30,000 Taiwanese card holders, April–September 2005, 22.1% defaulting in the following month.</p>
+    <ul class="mb-0"><li>Historical and geographically specific; not representative of current Indian customers.</li><li>Contains sex, marital status and education fields with undocumented codes (cleaned as documented in the README).</li><li>35 rows duplicate another row apart from <span class="code">ID</span>; they were retained.</li></ul></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2>Algorithms</h2>
+    <p class="mb-2">Logistic Regression (plain and class-weighted), Decision Tree, Random Forest (plain and class-weighted), Gradient Boosting and an RBF Support Vector Machine are trained on identical splits. The deployed model is the probability-producing, non-reweighted candidate with the best cross-validated ROC-AUC.</p>
+    <p class="mb-0">Class weighting is applied only inside training. No resampling happens before the split.</p></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2>Architecture</h2>
+    <p class="mb-0">One Flask application serves the pages and a JSON API. A scikit-learn <span class="code">Pipeline</span> (cleaning → imputation/scaling/one-hot → model) is saved with joblib and loaded once at start-up. SQLite stores prediction metadata. The browser uses Bootstrap 5 and Chart.js. Dashboard numbers come from files written by the training script.</p></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2>Evaluation method</h2>
+    <p class="mb-0">Stratified 80/20 split with a fixed seed. Five-fold cross-validation on the training portion drives model selection; the threshold is chosen from out-of-fold training predictions using an <em>assumed</em> cost ratio (a missed defaulter costs more than an unnecessary review). The test set is used once, for reporting accuracy, precision, recall, F1, ROC-AUC, average precision, Brier score, confusion matrices and calibration.</p></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><h2>Responsible-AI considerations</h2>
+    <ul class="mb-0"><li>Decision support only: no automatic rejection, limit change, penalty or contact.</li><li>A human must review every flagged account, with attention to false positives.</li><li>Predicted probability is not certainty, and explanations show association, not cause.</li><li>Historical data may encode unfair patterns; sex and marital status should be audited and likely excluded in any real deployment.</li><li>Not suitable for production at any lender without independent validation, governance, and legal and compliance review.</li><li>Uploaded files are processed in memory and not stored.</li></ul></div></div>
+</div>
+{% endblock %}

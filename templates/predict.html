@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-1">Individual customer prediction</h1>
+<p class="text-muted">Enter the customer's recorded history. The model estimates the probability of default <em>next month under this dataset's definition</em>. The outcome label is never an input.</p>
+<div class="row g-4">
+  <div class="col-xl-8">
+    <form id="pred-form" class="panel" novalidate>
+      <div id="form-fields"><p class="text-muted">Loading fields…</p></div>
+      <div id="form-error" class="alert alert-danger d-none"></div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <button class="btn btn-primary" type="submit" id="submit-btn">Estimate risk</button>
+        <button class="btn btn-outline-primary" type="button" id="fill-btn">Fill with dataset-typical values</button>
+        <button class="btn btn-link" type="reset">Clear</button>
+        <span class="spinner-border spinner-border-sm d-none" id="spin" role="status"><span class="visually-hidden">Working…</span></span>
+      </div>
+    </form>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel" id="result" aria-live="polite">
+      <h2>Result</h2><p class="text-muted mb-0">Submit the form to see the model's estimate.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/predict.js') }}"></script>{% endblock %}

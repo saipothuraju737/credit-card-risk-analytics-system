@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-1">Model training and comparison</h1>
+<p class="text-muted">Everything below was measured by <span class="code">python -m ml.train_model</span>. Candidates share one stratified split; the test set was used only for the final report, not for selection.</p>
+<div id="err" class="alert alert-danger d-none"></div>
+<div class="panel mb-4"><h2>Selected model</h2><div id="selected"><p class="text-muted">Loading…</p></div></div>
+<div class="panel panel-flush mb-4"><div class="p-3 pb-0"><h2>All candidates (test set, default cutoff)</h2></div><div class="table-responsive"><table class="table mb-0" id="tbl"><thead><tr><th>Algorithm</th><th class="table-num">Accuracy</th><th class="table-num">Precision</th><th class="table-num">Recall</th><th class="table-num">F1</th><th class="table-num">ROC-AUC</th><th class="table-num">CV ROC-AUC</th><th class="table-num">Train (s)</th></tr></thead><tbody></tbody></table></div></div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="panel"><h2>ROC curves</h2><div class="chart-box tall"><canvas id="c-roc"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Precision–recall curves</h2><div class="chart-box tall"><canvas id="c-pr"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Cross-validated ROC-AUC (±1 s.d.)</h2><div class="chart-box"><canvas id="c-cv"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Training time</h2><div class="chart-box"><canvas id="c-time"></canvas></div></div></div>
+</div>
+<div class="panel mb-4"><h2>Confusion matrices (test set)</h2><div class="row g-4" id="cms"></div>
+  <p class="small text-muted mt-3 mb-0">A <strong>false negative</strong> is a customer who defaulted but was not flagged (a missed chance for early, supportive contact). A <strong>false positive</strong> is a customer flagged who would have paid (extra review effort, and a risk of unfair treatment if acted on automatically).</p></div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-7"><div class="panel"><h2>Decision threshold (training out-of-fold predictions)</h2><div class="chart-box"><canvas id="c-thr"></canvas></div><p class="small text-muted mb-0" id="thr-note"></p></div></div>
+  <div class="col-lg-5"><div class="panel"><h2>Calibration (selected model)</h2><div class="chart-box"><canvas id="c-cal"></canvas></div><p class="small text-muted mb-0" id="cal-note"></p></div></div>
+</div>
+<div class="panel"><h2>Retrain</h2>
+  <p class="small text-muted">Retraining re-runs the same script on the configured dataset file with the same fixed split. It never uses uploaded customer data, takes several minutes, and is disabled unless the server sets <span class="code">ADMIN_TOKEN</span>.</p>
+  <div class="d-flex flex-wrap gap-2 align-items-end"><div><label class="form-label" for="tok">Admin token</label><input class="form-control" type="password" id="tok" autocomplete="off"></div><button class="btn btn-outline-primary" id="retrain">Start retraining</button></div>
+  <div id="train-msg" class="alert d-none mt-3"></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/models.js') }}"></script>{% endblock %}

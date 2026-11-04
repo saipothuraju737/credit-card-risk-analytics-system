@@ -1,0 +1,645 @@
+{
+  "analytics": {
+    "records": 30000,
+    "defaults": 6636,
+    "non_defaults": 23364,
+    "default_rate": 0.2212,
+    "non_default_rate": 0.7788,
+    "credit_limit_bins": [
+      {
+        "label": "<=25k",
+        "count": 2471,
+        "defaults": 895,
+        "default_rate": 0.3622015378389316
+      },
+      {
+        "label": "25-50k",
+        "count": 5205,
+        "defaults": 1545,
+        "default_rate": 0.2968299711815562
+      },
+      {
+        "label": "50-100k",
+        "count": 4822,
+        "defaults": 1244,
+        "default_rate": 0.25798423890501865
+      },
+      {
+        "label": "100-150k",
+        "count": 3902,
+        "defaults": 825,
+        "default_rate": 0.2114300358790364
+      },
+      {
+        "label": "150-200k",
+        "count": 3978,
+        "defaults": 710,
+        "default_rate": 0.17848164906988437
+      },
+      {
+        "label": "200-300k",
+        "count": 5059,
+        "defaults": 812,
+        "default_rate": 0.1605060288594584
+      },
+      {
+        "label": "300-400k",
+        "count": 2759,
+        "defaults": 388,
+        "default_rate": 0.14063066328379847
+      },
+      {
+        "label": ">400k",
+        "count": 1804,
+        "defaults": 217,
+        "default_rate": 0.12028824833702882
+      }
+    ],
+    "age_groups": [
+      {
+        "label": "<=24",
+        "count": 2685,
+        "defaults": 730,
+        "default_rate": 0.2718808193668529
+      },
+      {
+        "label": "25-29",
+        "count": 6933,
+        "defaults": 1467,
+        "default_rate": 0.21159671138035482
+      },
+      {
+        "label": "30-34",
+        "count": 6078,
+        "defaults": 1174,
+        "default_rate": 0.19315564330371832
+      },
+      {
+        "label": "35-39",
+        "count": 5160,
+        "defaults": 1102,
+        "default_rate": 0.21356589147286822
+      },
+      {
+        "label": "40-44",
+        "count": 3858,
+        "defaults": 869,
+        "default_rate": 0.22524624157594608
+      },
+      {
+        "label": "45-49",
+        "count": 2606,
+        "defaults": 616,
+        "default_rate": 0.23637759017651575
+      },
+      {
+        "label": "50-59",
+        "count": 2341,
+        "defaults": 582,
+        "default_rate": 0.24861170439982913
+      },
+      {
+        "label": "60+",
+        "count": 339,
+        "defaults": 96,
+        "default_rate": 0.2831858407079646
+      }
+    ],
+    "pay_status_latest": [
+      {
+        "label": "-2",
+        "count": 2759,
+        "defaults": 365,
+        "default_rate": 0.13229430953243929
+      },
+      {
+        "label": "-1",
+        "count": 5686,
+        "defaults": 954,
+        "default_rate": 0.16778051354203308
+      },
+      {
+        "label": "0",
+        "count": 14737,
+        "defaults": 1888,
+        "default_rate": 0.12811291307593134
+      },
+      {
+        "label": "1",
+        "count": 3688,
+        "defaults": 1252,
+        "default_rate": 0.33947939262472887
+      },
+      {
+        "label": "2",
+        "count": 2667,
+        "defaults": 1844,
+        "default_rate": 0.6914135733033371
+      },
+      {
+        "label": "3",
+        "count": 322,
+        "defaults": 244,
+        "default_rate": 0.7577639751552795
+      },
+      {
+        "label": "4",
+        "count": 76,
+        "defaults": 52,
+        "default_rate": 0.6842105263157895
+      },
+      {
+        "label": "5",
+        "count": 26,
+        "defaults": 13,
+        "default_rate": 0.5
+      },
+      {
+        "label": "6",
+        "count": 11,
+        "defaults": 6,
+        "default_rate": 0.5454545454545454
+      },
+      {
+        "label": "7",
+        "count": 9,
+        "defaults": 7,
+        "default_rate": 0.7777777777777778
+      },
+      {
+        "label": "8",
+        "count": 19,
+        "defaults": 11,
+        "default_rate": 0.5789473684210527
+      }
+    ],
+    "pay_status_by_month": {
+      "PAY_0": {
+        "-2": 2759,
+        "-1": 5686,
+        "0": 14737,
+        "1": 3688,
+        "2": 2667,
+        "3": 322,
+        "4": 76,
+        "5": 26,
+        "6": 11,
+        "7": 9,
+        "8": 19
+      },
+      "PAY_2": {
+        "-2": 3782,
+        "-1": 6050,
+        "0": 15730,
+        "1": 28,
+        "2": 3927,
+        "3": 326,
+        "4": 99,
+        "5": 25,
+        "6": 12,
+        "7": 20,
+        "8": 1
+      },
+      "PAY_3": {
+        "-2": 4085,
+        "-1": 5938,
+        "0": 15764,
+        "1": 4,
+        "2": 3819,
+        "3": 240,
+        "4": 76,
+        "5": 21,
+        "6": 23,
+        "7": 27,
+        "8": 3
+      },
+      "PAY_4": {
+        "-2": 4348,
+        "-1": 5687,
+        "0": 16455,
+        "1": 2,
+        "2": 3159,
+        "3": 180,
+        "4": 69,
+        "5": 35,
+        "6": 5,
+        "7": 58,
+        "8": 2
+      },
+      "PAY_5": {
+        "-2": 4546,
+        "-1": 5539,
+        "0": 16947,
+        "2": 2626,
+        "3": 178,
+        "4": 84,
+        "5": 17,
+        "6": 4,
+        "7": 58,
+        "8": 1
+      },
+      "PAY_6": {
+        "-2": 4895,
+        "-1": 5740,
+        "0": 16286,
+        "2": 2766,
+        "3": 184,
+        "4": 49,
+        "5": 13,
+        "6": 19,
+        "7": 46,
+        "8": 2
+      }
+    },
+    "by_sex": [
+      {
+        "label": "Male",
+        "count": 11888,
+        "defaults": 2873,
+        "default_rate": 0.2416722745625841
+      },
+      {
+        "label": "Female",
+        "count": 18112,
+        "defaults": 3763,
+        "default_rate": 0.20776280918727916
+      }
+    ],
+    "by_education": [
+      {
+        "label": "Graduate school",
+        "count": 10585,
+        "defaults": 2036,
+        "default_rate": 0.19234766178554558
+      },
+      {
+        "label": "University",
+        "count": 14030,
+        "defaults": 3330,
+        "default_rate": 0.23734853884533144
+      },
+      {
+        "label": "High school",
+        "count": 4917,
+        "defaults": 1237,
+        "default_rate": 0.2515761643278422
+      },
+      {
+        "label": "Other",
+        "count": 468,
+        "defaults": 33,
+        "default_rate": 0.07051282051282051
+      }
+    ],
+    "by_marriage": [
+      {
+        "label": "Married",
+        "count": 13659,
+        "defaults": 3206,
+        "default_rate": 0.23471703638626545
+      },
+      {
+        "label": "Single",
+        "count": 15964,
+        "defaults": 3341,
+        "default_rate": 0.20928338762214985
+      },
+      {
+        "label": "Other",
+        "count": 377,
+        "defaults": 89,
+        "default_rate": 0.23607427055702918
+      }
+    ],
+    "delayed_months": [
+      {
+        "label": "0",
+        "count": 19931,
+        "defaults": 2334,
+        "default_rate": 0.11710400883046511
+      },
+      {
+        "label": "1",
+        "count": 4426,
+        "defaults": 1320,
+        "default_rate": 0.298237686398554
+      },
+      {
+        "label": "2",
+        "count": 1899,
+        "defaults": 736,
+        "default_rate": 0.3875724065297525
+      },
+      {
+        "label": "3",
+        "count": 1154,
+        "defaults": 587,
+        "default_rate": 0.5086655112651647
+      },
+      {
+        "label": "4",
+        "count": 951,
+        "defaults": 545,
+        "default_rate": 0.573080967402734
+      },
+      {
+        "label": "5",
+        "count": 298,
+        "defaults": 171,
+        "default_rate": 0.5738255033557047
+      },
+      {
+        "label": "6",
+        "count": 1341,
+        "defaults": 943,
+        "default_rate": 0.703206562266965
+      }
+    ],
+    "payment_ratio_bins": [
+      {
+        "label": "0%",
+        "count": 2220,
+        "defaults": 1166,
+        "default_rate": 0.5252252252252252
+      },
+      {
+        "label": "0-5%",
+        "count": 7445,
+        "defaults": 1530,
+        "default_rate": 0.20550705171255876
+      },
+      {
+        "label": "5-25%",
+        "count": 8453,
+        "defaults": 1923,
+        "default_rate": 0.22749319768129658
+      },
+      {
+        "label": "25-50%",
+        "count": 1142,
+        "defaults": 212,
+        "default_rate": 0.18563922942206654
+      },
+      {
+        "label": "50-99%",
+        "count": 711,
+        "defaults": 108,
+        "default_rate": 0.1518987341772152
+      },
+      {
+        "label": ">=99%",
+        "count": 6854,
+        "defaults": 953,
+        "default_rate": 0.1390428946600525
+      }
+    ],
+    "numeric_summary": {
+      "LIMIT_BAL": {
+        "count": 30000.0,
+        "mean": 167484.32266666667,
+        "std": 129747.66156720239,
+        "min": 10000.0,
+        "25%": 50000.0,
+        "50%": 140000.0,
+        "75%": 240000.0,
+        "max": 1000000.0
+      },
+      "AGE": {
+        "count": 30000.0,
+        "mean": 35.4855,
+        "std": 9.217904068090188,
+        "min": 21.0,
+        "25%": 28.0,
+        "50%": 34.0,
+        "75%": 41.0,
+        "max": 79.0
+      },
+      "BILL_AMT1": {
+        "count": 30000.0,
+        "mean": 51223.3309,
+        "std": 73635.86057552956,
+        "min": -165580.0,
+        "25%": 3558.75,
+        "50%": 22381.5,
+        "75%": 67091.0,
+        "max": 964511.0
+      },
+      "PAY_AMT1": {
+        "count": 30000.0,
+        "mean": 5663.5805,
+        "std": 16563.280354025766,
+        "min": 0.0,
+        "25%": 1000.0,
+        "50%": 2100.0,
+        "75%": 5006.0,
+        "max": 873552.0
+      }
+    },
+    "bill_hist": [
+      {
+        "label": "<=0",
+        "count": 2598,
+        "defaults": 643,
+        "default_rate": 0.24749807544264818
+      },
+      {
+        "label": "0-1k",
+        "count": 2244,
+        "defaults": 521,
+        "default_rate": 0.232174688057041
+      },
+      {
+        "label": "1-5k",
+        "count": 3568,
+        "defaults": 735,
+        "default_rate": 0.20599775784753363
+      },
+      {
+        "label": "5-10k",
+        "count": 2445,
+        "defaults": 530,
+        "default_rate": 0.2167689161554192
+      },
+      {
+        "label": "10-25k",
+        "count": 4708,
+        "defaults": 1138,
+        "default_rate": 0.24171622769753612
+      },
+      {
+        "label": "25-50k",
+        "count": 4931,
+        "defaults": 1144,
+        "default_rate": 0.23200162238896777
+      },
+      {
+        "label": "50-100k",
+        "count": 4600,
+        "defaults": 968,
+        "default_rate": 0.21043478260869566
+      },
+      {
+        "label": "100-250k",
+        "count": 4033,
+        "defaults": 759,
+        "default_rate": 0.18819737168361023
+      },
+      {
+        "label": ">250k",
+        "count": 873,
+        "defaults": 198,
+        "default_rate": 0.2268041237113402
+      }
+    ],
+    "pay_hist": [
+      {
+        "label": "<=0",
+        "count": 5249,
+        "defaults": 1887,
+        "default_rate": 0.3594970470565822
+      },
+      {
+        "label": "0-1k",
+        "count": 2590,
+        "defaults": 597,
+        "default_rate": 0.2305019305019305
+      },
+      {
+        "label": "1-5k",
+        "count": 14597,
+        "defaults": 3112,
+        "default_rate": 0.213194492018908
+      },
+      {
+        "label": "5-10k",
+        "count": 4329,
+        "defaults": 638,
+        "default_rate": 0.1473781473781474
+      },
+      {
+        "label": "10-25k",
+        "count": 2214,
+        "defaults": 314,
+        "default_rate": 0.14182475158084915
+      },
+      {
+        "label": "25-50k",
+        "count": 550,
+        "defaults": 49,
+        "default_rate": 0.0890909090909091
+      },
+      {
+        "label": "50-100k",
+        "count": 322,
+        "defaults": 26,
+        "default_rate": 0.08074534161490683
+      },
+      {
+        "label": "100-250k",
+        "count": 131,
+        "defaults": 12,
+        "default_rate": 0.0916030534351145
+      },
+      {
+        "label": ">250k",
+        "count": 18,
+        "defaults": 1,
+        "default_rate": 0.05555555555555555
+      }
+    ],
+    "target_association_spearman": [
+      {
+        "feature": "PAY_0",
+        "rho": 0.2922132153119903
+      },
+      {
+        "feature": "PAY_2",
+        "rho": 0.21691875073932657
+      },
+      {
+        "feature": "PAY_3",
+        "rho": 0.19477122842037808
+      },
+      {
+        "feature": "PAY_4",
+        "rho": 0.17368952787447228
+      },
+      {
+        "feature": "LIMIT_BAL",
+        "rho": -0.16958627777128973
+      },
+      {
+        "feature": "PAY_AMT1",
+        "rho": -0.16049312738844118
+      },
+      {
+        "feature": "PAY_5",
+        "rho": 0.15904328252424124
+      },
+      {
+        "feature": "PAY_AMT2",
+        "rho": -0.1509773960410106
+      },
+      {
+        "feature": "PAY_6",
+        "rho": 0.1425232152732447
+      },
+      {
+        "feature": "PAY_AMT3",
+        "rho": -0.13938802702711522
+      },
+      {
+        "feature": "PAY_AMT4",
+        "rho": -0.12797859795409017
+      },
+      {
+        "feature": "PAY_AMT6",
+        "rho": -0.12144363905532163
+      },
+      {
+        "feature": "PAY_AMT5",
+        "rho": -0.11658708671179431
+      },
+      {
+        "feature": "EDUCATION",
+        "rho": 0.044368962873443094
+      },
+      {
+        "feature": "SEX",
+        "rho": -0.0399605777054416
+      },
+      {
+        "feature": "MARRIAGE",
+        "rho": -0.026489789964479267
+      },
+      {
+        "feature": "BILL_AMT1",
+        "rho": -0.025326827533909278
+      },
+      {
+        "feature": "BILL_AMT2",
+        "rho": -0.01555375617850131
+      },
+      {
+        "feature": "BILL_AMT3",
+        "rho": -0.012669908803039634
+      },
+      {
+        "feature": "BILL_AMT4",
+        "rho": -0.008357064590967862
+      },
+      {
+        "feature": "BILL_AMT5",
+        "rho": -0.00685122651830854
+      },
+      {
+        "feature": "AGE",
+        "rho": 0.005148863519844661
+      },
+      {
+        "feature": "BILL_AMT6",
+        "rho": -7.612488787045955e-05
+      }
+    ]
+  }
+}

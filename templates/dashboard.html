@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-1">Analytics dashboard</h1>
+<p class="text-muted">Two kinds of numbers appear here and are never mixed. <span class="section-tag actual">Actual</span> figures are recorded historical outcomes in the dataset. <span class="section-tag">Model</span> figures are predictions or evaluation results from the saved model.</p>
+<div id="dash-error" class="alert alert-danger d-none"></div>
+<div class="row g-3 mb-4" id="kpis"></div>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="panel"><h2>Actual outcomes <span class="section-tag actual">Actual</span></h2><div class="chart-box"><canvas id="c-target"></canvas></div></div></div>
+  <div class="col-lg-8"><div class="panel"><h2>Model-predicted risk, held-out test set <span class="section-tag">Model</span></h2><div class="chart-box"><canvas id="c-risk"></canvas></div><p class="small text-muted mb-0" id="risk-note"></p></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Default rate by latest repayment status <span class="section-tag actual">Actual</span></h2><div class="chart-box"><canvas id="c-pay"></canvas></div><p class="small text-muted mb-0">PAY_0: -2 no consumption, -1 paid in full, 0 revolving, 1+ months late. Bars = accounts; line = default rate.</p></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Default rate by months delayed (of last 6) <span class="section-tag actual">Actual</span></h2><div class="chart-box"><canvas id="c-delay"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Credit-limit distribution <span class="section-tag actual">Actual</span></h2><div class="chart-box"><canvas id="c-limit"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Default rate by age group <span class="section-tag actual">Actual</span></h2><div class="chart-box"><canvas id="c-age"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Share of bill repaid last month vs default rate <span class="section-tag actual">Actual</span></h2><div class="chart-box"><canvas id="c-ratio"></canvas></div><p class="small text-muted mb-0">PAY_AMT1 ÷ BILL_AMT2, accounts with a positive earlier bill.</p></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Association with default (Spearman ρ) <span class="section-tag actual">Actual</span></h2><div class="chart-box"><canvas id="c-corr"></canvas></div><p class="small text-muted mb-0">Association, not causation. Top 12 of 23 inputs by |ρ|.</p></div></div>
+  <div class="col-12"><div class="panel"><h2>Model comparison, held-out test set <span class="section-tag">Model</span></h2><div class="chart-box tall"><canvas id="c-models"></canvas></div><p class="small text-muted mb-0">Metrics at each model's default 0.5 cutoff (SVM: decision-function sign). See the Models page for details.</p></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

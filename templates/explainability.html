@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-1">Model explainability</h1>
+<p class="text-muted">Explanations show what the fitted model relies on. They reflect statistical association in historical data and <strong>do not show that any factor caused a default</strong>.</p>
+<div id="err" class="alert alert-danger d-none"></div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="panel"><h2>Global importance: SHAP</h2><div class="chart-box tall"><canvas id="c-shap"></canvas></div><p class="small text-muted mb-0" id="shap-note"></p></div></div>
+  <div class="col-lg-6"><div class="panel"><h2>Global importance: permutation</h2><div class="chart-box tall"><canvas id="c-perm"></canvas></div><p class="small text-muted mb-0">Drop in test ROC-AUC when a feature's values are shuffled (2,000 held-out rows, 3 repeats). Model-agnostic cross-check on SHAP.</p></div></div>
+</div>
+<div class="panel mb-4"><h2>Limitations</h2><ul id="lims" class="mb-0"></ul></div>
+<div class="row g-4"><div class="col-12"><form id="pred-form" class="panel" novalidate>
+  <h2>Explain one prediction</h2><p class="small text-muted">Enter a customer profile to see which inputs drove the estimate. Nothing entered here is saved to prediction history.</p>
+  <div id="form-fields"></div><div id="form-error" class="alert alert-danger d-none"></div>
+  <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit" id="submit-btn">Explain</button><button class="btn btn-outline-primary" type="button" id="fill-btn">Fill with dataset-typical values</button></div></form></div>
+  <div class="col-12 d-none" id="local-wrap"><div class="panel" id="local"></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/explain.js') }}"></script>{% endblock %}
