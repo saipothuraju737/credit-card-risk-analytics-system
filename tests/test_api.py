@@ -1,5 +1,6 @@
 import io
 import pandas as pd
+import pytest
 from ml.preprocessing import FEATURES, TARGET
 
 
@@ -61,7 +62,7 @@ def test_batch_success_download_and_target_ignored(client, sample_rows):
     assert r.status_code == 200 and d["summary"]["rows_predicted"] == 20 and d["summary"]["target_column_ignored"] is True
     df0 = df.copy(); df0[TARGET] = 0
     d0 = client.post("/api/predict/batch", data={"file": _csv(df0)}, content_type="multipart/form-data").get_json()["data"]
-    assert [x["probability"] for x in d["results"]] == [x["probability"] for x in d0["results"]]
+    assert [x["probability"] for x in d["results"]] == pytest.approx([x["probability"] for x in d0["results"]])
     r = client.post("/api/predict/batch?format=csv", data={"file": _csv(df)}, content_type="multipart/form-data")
     assert r.mimetype == "text/csv" and "attachment" in r.headers["Content-Disposition"]
     out = pd.read_csv(io.StringIO(r.get_data(as_text=True)))

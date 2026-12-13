@@ -49,17 +49,21 @@ def model_dir(tmp_path_factory, data_csv):
 
 @pytest.fixture()
 def app(tmp_path, model_dir, data_csv):
-    return create_app({"TESTING": True, "MODEL_DIR": model_dir, "DATABASE_PATH": tmp_path / "t.db", "DATA_PATH": data_csv, "ADMIN_TOKEN": ""})
+    return create_app({"TESTING": True, "MODEL_DIR": model_dir, "DATABASE_PATH": tmp_path / "t.db", "DATA_PATH": data_csv, "ADMIN_TOKEN": "",
+                       "DATABASE_URL": "", "ADMIN_PASSWORD": "test-password", "CSRF_ENABLED": False, "RATE_LIMIT_ENABLED": False})
 
 
 @pytest.fixture()
 def client(app):
-    return app.test_client()
+    c = app.test_client()
+    with c.session_transaction() as s:
+        s["logged_in"] = True
+    return c
 
 
 @pytest.fixture()
 def app_no_model(tmp_path):
-    return create_app({"TESTING": True, "MODEL_DIR": tmp_path / "empty", "DATABASE_PATH": tmp_path / "t.db"})
+    return create_app({"TESTING": True, "MODEL_DIR": tmp_path / "empty", "DATABASE_PATH": tmp_path / "t.db", "DATABASE_URL": ""})
 
 
 @pytest.fixture(scope="session")

@@ -1,0 +1,24 @@
+# Render Blueprint. It creates a NEW service; to keep your existing one, copy these settings by hand (DEPLOYMENT.md).
+services:
+  - type: web
+    name: credit-card-risk-analysis
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && gunicorn "app:create_app()" -c gunicorn.conf.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL   # optional PostgreSQL connection string; leave empty for SQLite
+        sync: false
+      - key: COOKIES_SECURE
+        value: "1"
+      - key: TRUSTED_PROXIES
+        value: "1"

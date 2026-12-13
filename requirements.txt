@@ -6,9 +6,9 @@ scikit-learn==1.8.0
 joblib==1.5.3
 scipy>=1.14
 shap==0.54.1
-matplotlib==3.10.8
-seaborn==0.13.2
 python-dotenv>=1.0
+SQLAlchemy>=2.0,<3
+alembic>=1.13,<2
+psycopg[binary]>=3.2,<4
 gunicorn>=22.0; sys_platform != "win32"
 waitress>=3.0; sys_platform == "win32"
-pytest==9.1.1

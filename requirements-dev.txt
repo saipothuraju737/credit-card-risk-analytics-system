@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest==9.1.1
+# notebook and experiments (ml/tune.py)
+matplotlib==3.10.8
+seaborn==0.13.2
+xgboost
+lightgbm

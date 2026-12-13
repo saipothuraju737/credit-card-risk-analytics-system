@@ -35,7 +35,7 @@ Put the CSV at `data/UCI_Credit_Card.csv` (unzip `UCI_Credit_Card_csv.zip` into 
 
 ## 6–8. Installation (Python 3.10+; built and tested on 3.12)
 ```bash
-cd credit-risk-ai-platform
+cd credit-card-risk-analysis1
 python -m venv .venv
 # macOS/Linux:  source .venv/bin/activate      Windows PowerShell:  .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -52,7 +52,7 @@ python -m ml.train_model            # ~4–5 min on one CPU core; writes models/
 python -m ml.train_model --quick --no-svm   # fast smoke run
 ```
 Outputs: `models/credit_default_pipeline.joblib` (cleaning + imputation + scaling + one-hot + model), `models/metadata.json` (all metrics, curves, threshold, importance, versions, dataset SHA-256), `models/analytics.json`.
-The pre-trained files from the build are included in the zip; retrain to reproduce them on your machine.
+Pre-trained files are included in `models/`; retrain to reproduce them on your machine.
 
 ## 11. Evaluation methodology
 - Stratified 80/20 split, seed 42 (24,000 train / 6,000 test). All preprocessing is inside the pipeline and fitted on training data only. No SMOTE/oversampling; class weighting is used only inside training for two comparison variants.
@@ -104,16 +104,16 @@ curl -s localhost:5000/api/predict -H 'Content-Type: application/json' -d '{
  "PAY_0":2,"PAY_2":2,"PAY_3":2,"PAY_4":0,"PAY_5":0,"PAY_6":0,
  "BILL_AMT1":48000,"BILL_AMT2":47000,"BILL_AMT3":46000,"BILL_AMT4":30000,"BILL_AMT5":20000,"BILL_AMT6":10000,
  "PAY_AMT1":0,"PAY_AMT2":0,"PAY_AMT3":1500,"PAY_AMT4":1000,"PAY_AMT5":1000,"PAY_AMT6":500}'
-curl -s -F file=@customers.csv "localhost:5000/api/predict/batch?format=csv" -o results.csv
+# bulk CSV: log in and use the Bulk CSV page
 ```
 Status codes: 400 bad request/JSON, 401/403 train auth, 413 too large, 415 wrong file type, 422 validation (field-level `details`), 503 no model.
 
 ## 15. Database
-SQLite file at `DATABASE_PATH` (default `instance/predictions.db`), created automatically; or `python -m database.init_db`. Tables: `predictions` (id, timestamp, source, batch_id, model_version, class, probability, risk band) and `model_metadata`. **No feature values or uploaded rows are stored.** All SQL is parameterised. No user/login tables: the prototype has no authentication.
+SQLite file at `DATABASE_PATH` (default `instance/predictions.db`), created automatically; or `python -m database.init_db`. Tables: `predictions` (id, timestamp, source, batch_id, model_version, class, probability, risk band) and `model_metadata`. **No feature values or uploaded rows are stored.** All SQL is parameterised. There is one owner login set through environment variables (no user table). Set `DATABASE_URL` to use PostgreSQL instead.
 
 ## 16. Tests
 ```bash
-python -m pytest -q          # 27 tests, ~15 s; trains a small model on a 4,000-row sample in a temp dir
+python -m pytest -q          # trains a small model on a 4,000-row sample in a temp dir
 ```
 They cover dataset loading, target exclusion, validation, pipeline reload, predictions, API errors, batch + CSV download, history persistence/filters, missing-model behaviour, retrain auth and upload limits. The browser JavaScript is syntax-checked but has no automated UI tests.
 
@@ -128,7 +128,7 @@ They cover dataset loading, target exclusion, validation, pipeline reload, predi
 | Retrain returns 403 | set `ADMIN_TOKEN` in `.env`, restart |
 
 ## 18. Deployment
-Use a production server, not `app.py`: `gunicorn -w 2 "app:create_app()"` (Linux/macOS) or `waitress-serve --call app:create_app` (Windows), behind HTTPS (nginx/Caddy). Set a real `SECRET_KEY`, keep `ADMIN_TOKEN` empty unless needed, mount `models/` and `instance/` on persistent storage. Replace SQLite with PostgreSQL if several workers write heavily. **Do not deploy for real credit decisions** (see §19).
+See [DEPLOYMENT.md](DEPLOYMENT.md). **Do not deploy for real credit decisions** (see §19).
 
 ## 19. Security and responsible AI
 - Decision support only; no automatic rejection, limit change, penalty or contact. Human review for every flagged account, with extra scrutiny of false positives (unfairly treated customers) and false negatives (missed early help).
@@ -138,7 +138,7 @@ Use a production server, not `app.py`: `gunicorn -w 2 "app:create_app()"` (Linux
 - Not validated for any Indian institution; would need independent validation, governance and legal/compliance review.
 
 ## 20. Known limitations and future work
-Untuned hyper-parameters; the 2:1 cost ratio is an assumption; Random Forest vs Gradient Boosting is a statistical tie; the temporal split is not used (all rows come from one period), so drift is untested; no authentication or roles; frontend depends on CDN assets; XGBoost, probability calibration wrappers, fairness metrics, monitoring and a UI test suite are natural next steps.
+Untuned hyper-parameters; the 2:1 cost ratio is an assumption; Random Forest vs Gradient Boosting is a statistical tie; the temporal split is not used (all rows come from one period), so drift is untested; a single owner login with no roles; frontend depends on CDN assets; monitoring and a UI test suite are natural next steps.
 
 ## Layout
 ```
@@ -147,3 +147,11 @@ ml/ (preprocessing, train_model, evaluate_model, explain, analytics, predict)
 services/ (prediction, analytics, training)   database/ (db, init_db)
 templates/  static/{css,js}  tests/  notebooks/  data/  models/
 ```
+
+## Login
+Set `ADMIN_PASSWORD` (and optionally `ADMIN_USERNAME`, default `admin`) to use History and Bulk CSV. Without a password both are disabled.
+
+## More documents
+[Plan](IMPLEMENTATION_PLAN.md) · [Architecture](ARCHITECTURE.md) · [API](API.md) · [Database](DATABASE.md) · [Security](SECURITY.md) · [Deployment](DEPLOYMENT.md)
+
+Reports: [fairness](reports/fairness.md) · [tuning](reports/tuning.md)

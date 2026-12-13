@@ -22,6 +22,16 @@ class Config:
     DATA_PATH = _path("DATA_PATH", "data/UCI_Credit_Card.csv")
     MODEL_DIR = _path("MODEL_DIR", "models")
     DATABASE_PATH = _path("DATABASE_PATH", "instance/predictions.db")
+    DATABASE_URL = os.environ.get("DATABASE_URL", "")  # PostgreSQL; empty = SQLite at DATABASE_PATH
+    ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")  # empty = History and Bulk CSV are disabled
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.environ.get("COOKIES_SECURE", "0") == "1"
+    PERMANENT_SESSION_LIFETIME = 8 * 60 * 60
+    TRUSTED_PROXIES = int(os.environ.get("TRUSTED_PROXIES", 0))
+    CSRF_ENABLED = True
+    RATE_LIMIT_ENABLED = True
     MAX_UPLOAD_MB = float(os.environ.get("MAX_UPLOAD_MB", 10))
     MAX_CONTENT_LENGTH = int(MAX_UPLOAD_MB * 1024 * 1024)
     MAX_BATCH_ROWS = int(os.environ.get("MAX_BATCH_ROWS", 50000))

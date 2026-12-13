@@ -1,4 +1,4 @@
-"""Create the SQLite database:  python -m database.init_db"""
+"""Create the database tables:  python -m database.init_db"""
 import sys
 from pathlib import Path
 
@@ -7,5 +7,5 @@ from config import Config
 from database.db import init_db
 
 if __name__ == "__main__":
-    init_db(Config.DATABASE_PATH)
-    print(f"Database ready at {Config.DATABASE_PATH}")
+    init_db(Config.DATABASE_URL or Config.DATABASE_PATH)
+    print("Database ready.")

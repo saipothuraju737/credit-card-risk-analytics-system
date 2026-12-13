@@ -8,6 +8,8 @@ const App = (() => {
 
   async function api(path, opts = {}) {
     let res, body;
+    const token = document.querySelector('meta[name="csrf-token"]');
+    if (token) opts.headers = Object.assign({"X-CSRF-Token": token.content}, opts.headers || {});
     try { res = await fetch(path, opts); } catch (e) { throw {message: "Could not reach the server. Is it running?", status: 0}; }
     try { body = await res.json(); } catch (e) { throw {message: "Unexpected server response.", status: res.status}; }
     if (!res.ok || body.status !== "ok") {

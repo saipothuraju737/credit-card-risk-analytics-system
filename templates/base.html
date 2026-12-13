@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ title }} · Credit Risk Analytics Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +23,9 @@
           {% for ep, path, label in nav_pages %}
           <li class="nav-item"><a class="nav-link {{ 'active' if active == ep }}" {% if active == ep %}aria-current="page"{% endif %} href="{{ path }}">{{ label }}</a></li>
           {% endfor %}
+          {% if logged_in %}
+          <li class="nav-item"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-link btn btn-link" type="submit">Log out</button></form></li>
+          {% endif %}
         </ul>
       </div>
     </div>

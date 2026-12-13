@@ -35,3 +35,12 @@ Thumbs.db
 uploads/
 temp/
 
+
+# SQLite side files
+*.db-wal
+*.db-shm
+instance/
+
+# Dataset (never commit)
+data/*.csv
+data/*.zip

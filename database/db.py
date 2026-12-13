@@ -1,105 +1,130 @@
-"""SQLite access (parameterised SQL only). Stores prediction METADATA, never raw feature values."""
+"""Database access through SQLAlchemy (SQLite by default, PostgreSQL when DATABASE_URL is set).
+Stores prediction METADATA, never raw feature values."""
 from __future__ import annotations
 
-import sqlite3
 import uuid
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS predictions (
-    prediction_id   TEXT PRIMARY KEY,
-    created_at      TEXT NOT NULL,
-    source          TEXT NOT NULL CHECK (source IN ('single', 'batch')),
-    batch_id        TEXT,
-    model_version   TEXT NOT NULL,
-    predicted_class INTEGER NOT NULL CHECK (predicted_class IN (0, 1)),
-    probability     REAL NOT NULL CHECK (probability >= 0 AND probability <= 1),
-    risk_category   TEXT NOT NULL CHECK (risk_category IN ('Low', 'Medium', 'High'))
-);
-CREATE INDEX IF NOT EXISTS idx_pred_created ON predictions (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_pred_risk ON predictions (risk_category);
-CREATE TABLE IF NOT EXISTS model_metadata (
-    model_version TEXT PRIMARY KEY,
-    model_name    TEXT NOT NULL,
-    trained_at    TEXT NOT NULL,
-    threshold     REAL NOT NULL,
-    roc_auc       REAL,
-    recall        REAL,
-    precision     REAL,
-    f1            REAL,
-    registered_at TEXT NOT NULL
-);
-"""
+from sqlalchemy import (CheckConstraint, Column, Float, Index, Integer, MetaData, String, Table, create_engine,
+                        delete, func, insert, select)
+
+metadata = MetaData()
+
+predictions = Table(
+    "predictions", metadata,
+    Column("prediction_id", String(32), primary_key=True),
+    Column("created_at", String(40), nullable=False),
+    Column("source", String(10), nullable=False),
+    Column("batch_id", String(32)),
+    Column("model_version", String(64), nullable=False),
+    Column("predicted_class", Integer, nullable=False),
+    Column("probability", Float(53), nullable=False),
+    Column("risk_category", String(10), nullable=False),
+    CheckConstraint("source IN ('single', 'batch')"),
+    CheckConstraint("predicted_class IN (0, 1)"),
+    CheckConstraint("probability >= 0 AND probability <= 1"),
+    CheckConstraint("risk_category IN ('Low', 'Medium', 'High')"),
+    Index("idx_pred_created", "created_at"),
+    Index("idx_pred_risk", "risk_category"),
+)
+
+model_metadata = Table(
+    "model_metadata", metadata,
+    Column("model_version", String(64), primary_key=True),
+    Column("model_name", String(80), nullable=False),
+    Column("trained_at", String(40), nullable=False),
+    Column("threshold", Float(53), nullable=False),
+    Column("roc_auc", Float(53)),
+    Column("recall", Float(53)),
+    Column("precision", Float(53)),
+    Column("f1", Float(53)),
+    Column("registered_at", String(40), nullable=False),
+)
 
 
 def utcnow() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def connect(db_path) -> sqlite3.Connection:
-    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
-    return conn
+def database_url(target) -> str:
+    """Accept a SQLite file path or a database URL (Render gives postgres:// or postgresql://)."""
+    text = str(target)
+    for prefix in ("postgres://", "postgresql://"):
+        if text.startswith(prefix):
+            return "postgresql+psycopg://" + text[len(prefix):]
+    if "://" in text:
+        return text
+    Path(text).parent.mkdir(parents=True, exist_ok=True)
+    return f"sqlite:///{text}"
 
 
-def init_db(db_path) -> None:
-    with connect(db_path) as conn:
-        conn.executescript(SCHEMA)
+@lru_cache(maxsize=16)
+def _engine(url: str):
+    return create_engine(url, pool_pre_ping=True)
 
 
-def register_model(db_path, meta: dict) -> None:
+def engine(target):
+    return _engine(database_url(target))
+
+
+def init_db(target) -> None:
+    metadata.create_all(engine(target))
+
+
+def register_model(target, meta: dict) -> None:
     m = meta["selected_test_metrics_at_threshold"]
-    with connect(db_path) as conn:
-        conn.execute(
-            "INSERT OR REPLACE INTO model_metadata (model_version, model_name, trained_at, threshold, roc_auc, recall, precision, f1, registered_at) "
-            "VALUES (?,?,?,?,?,?,?,?,?)",
-            (meta["model_version"], meta["model_name"], meta["trained_at"], meta["threshold"]["value"],
-             m["roc_auc"], m["recall"], m["precision"], m["f1"], utcnow()))
+    version = meta["model_version"]
+    with engine(target).begin() as conn:
+        conn.execute(delete(model_metadata).where(model_metadata.c.model_version == version))
+        conn.execute(insert(model_metadata).values(
+            model_version=version, model_name=meta["model_name"], trained_at=meta["trained_at"],
+            threshold=meta["threshold"]["value"], roc_auc=m["roc_auc"], recall=m["recall"],
+            precision=m["precision"], f1=m["f1"], registered_at=utcnow()))
 
 
-def record_predictions(db_path, rows: list[dict], source: str, model_version: str, batch_id: str | None = None) -> list[str]:
+def record_predictions(target, rows: list[dict], source: str, model_version: str, batch_id: str | None = None) -> list[str]:
     """rows: [{predicted_class, probability, risk_category}]"""
+    if not rows:
+        return []
     ts = utcnow()
     ids = [uuid.uuid4().hex[:12] for _ in rows]
-    with connect(db_path) as conn:
-        conn.executemany(
-            "INSERT INTO predictions (prediction_id, created_at, source, batch_id, model_version, predicted_class, probability, risk_category) "
-            "VALUES (?,?,?,?,?,?,?,?)",
-            [(i, ts, source, batch_id, model_version, int(r["predicted_class"]), float(r["probability"]), r["risk_category"])
-             for i, r in zip(ids, rows)])
+    with engine(target).begin() as conn:
+        conn.execute(insert(predictions), [
+            {"prediction_id": i, "created_at": ts, "source": source, "batch_id": batch_id, "model_version": model_version,
+             "predicted_class": int(r["predicted_class"]), "probability": float(r["probability"]),
+             "risk_category": r["risk_category"]}
+            for i, r in zip(ids, rows)])
     return ids
 
 
-def query_predictions(db_path, page=1, per_page=20, risk=None, predicted_class=None, source=None,
+def query_predictions(target, page=1, per_page=20, risk=None, predicted_class=None, source=None,
                       date_from=None, date_to=None, model_version=None):
-    where, params = [], []
+    c = predictions.c
+    where = []
     if risk:
-        where.append("risk_category = ?"); params.append(risk)
+        where.append(c.risk_category == risk)
     if predicted_class in (0, 1):
-        where.append("predicted_class = ?"); params.append(predicted_class)
+        where.append(c.predicted_class == predicted_class)
     if source:
-        where.append("source = ?"); params.append(source)
+        where.append(c.source == source)
     if model_version:
-        where.append("model_version = ?"); params.append(model_version)
+        where.append(c.model_version == model_version)
     if date_from:
-        where.append("created_at >= ?"); params.append(date_from)
+        where.append(c.created_at >= date_from)
     if date_to:
-        where.append("created_at <= ?"); params.append(date_to + "T23:59:59" if len(date_to) == 10 else date_to)
-    clause = ("WHERE " + " AND ".join(where)) if where else ""
-    with connect(db_path) as conn:
-        total = conn.execute(f"SELECT COUNT(*) FROM predictions {clause}", params).fetchone()[0]
-        rows = conn.execute(
-            f"SELECT prediction_id, created_at, source, batch_id, model_version, predicted_class, probability, risk_category "
-            f"FROM predictions {clause} ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?",
-            params + [per_page, (page - 1) * per_page]).fetchall()
-        summ = conn.execute(f"SELECT risk_category, COUNT(*) c FROM predictions {clause} GROUP BY risk_category", params).fetchall()
-    return [dict(r) for r in rows], total, {r["risk_category"]: r["c"] for r in summ}
+        where.append(c.created_at <= (date_to + "T23:59:59+00:00" if len(date_to) == 10 else date_to))
+    with engine(target).connect() as conn:
+        total = conn.execute(select(func.count()).select_from(predictions).where(*where)).scalar_one()
+        rows = conn.execute(select(predictions).where(*where).order_by(c.created_at.desc(), c.prediction_id)
+                            .limit(per_page).offset((page - 1) * per_page)).mappings().all()
+        summary = conn.execute(select(c.risk_category, func.count()).where(*where).group_by(c.risk_category)).all()
+    return [dict(r) for r in rows], total, {name: count for name, count in summary}
 
 
-def history_counts(db_path) -> dict:
-    with connect(db_path) as conn:
-        r = conn.execute("SELECT COUNT(*) n, COALESCE(SUM(predicted_class),0) pos FROM predictions").fetchone()
-    return {"total": r["n"], "predicted_default": r["pos"], "predicted_no_default": r["n"] - r["pos"]}
+def history_counts(target) -> dict:
+    c = predictions.c
+    with engine(target).connect() as conn:
+        n, pos = conn.execute(select(func.count(), func.coalesce(func.sum(c.predicted_class), 0)).select_from(predictions)).one()
+    return {"total": n, "predicted_default": int(pos), "predicted_no_default": n - int(pos)}

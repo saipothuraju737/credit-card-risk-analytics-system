@@ -43,7 +43,7 @@ def test_target_in_payload_is_ignored(model_dir, valid_payload):
     s = PredictionService(model_dir)
     a, _ = s.predict_one(dict(valid_payload, **{"default.payment.next.month": 1}), explain=False)
     b, _ = s.predict_one(dict(valid_payload, **{"default.payment.next.month": 0}), explain=False)
-    assert a["probability"] == b["probability"]
+    assert a["probability"] == pytest.approx(b["probability"])  # parallel trees differ in the last digit
 
 
 def test_missing_model_is_graceful(tmp_path):

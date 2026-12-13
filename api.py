@@ -10,6 +10,7 @@ import pandas as pd
 from flask import Blueprint, Response, current_app, jsonify, request
 
 from database import db
+from security import login_required, rate_limit
 from ml.preprocessing import FEATURES
 from services.prediction_service import ModelUnavailable
 
@@ -36,7 +37,7 @@ def ana():
 
 
 def _db_path():
-    return current_app.config["DATABASE_PATH"]
+    return current_app.config["DATABASE"]
 
 
 @bp.errorhandler(ModelUnavailable)
@@ -114,6 +115,7 @@ def feature_importance():
 
 # ----------------------------------------------------------------------------- predictions
 @bp.post("/predict")
+@rate_limit("predict", 60, 60)
 def predict():
     payload = request.get_json(silent=True)
     if payload is None:
@@ -128,6 +130,7 @@ def predict():
 
 
 @bp.post("/explain")
+@rate_limit("explain", 60, 60)
 def explain():
     """Same as /predict but is NOT written to prediction history (used by the Explainability page)."""
     payload = request.get_json(silent=True)
@@ -155,6 +158,8 @@ def _csv_safe(v):
 
 
 @bp.post("/predict/batch")
+@rate_limit("batch", 10, 60)
+@login_required
 def predict_batch():
     f = request.files.get("file")
     if f is None or not f.filename:
@@ -206,6 +211,7 @@ def predict_batch():
 
 
 @bp.get("/predictions")
+@login_required
 def predictions():
     def _int(name, default, lo, hi):
         try:

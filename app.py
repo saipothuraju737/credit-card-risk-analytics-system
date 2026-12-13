@@ -4,9 +4,11 @@ from __future__ import annotations
 import logging
 
 from flask import Flask, jsonify, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.exceptions import HTTPException
 
 from config import Config
+import security
 from database import db
 from services.analytics_service import AnalyticsService
 from services.prediction_service import PredictionService
@@ -27,14 +29,20 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = int(app.config["MAX_UPLOAD_MB"] * 1024 * 1024)
     logging.basicConfig(level=logging.INFO)
 
-    db.init_db(app.config["DATABASE_PATH"])
+    if app.config["TRUSTED_PROXIES"]:
+        n = app.config["TRUSTED_PROXIES"]
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n, x_host=n)
+    database = app.config["DATABASE_URL"] or app.config["DATABASE_PATH"]
+    app.config["DATABASE"] = database
+    db.init_db(database)
+    security.init_app(app)
     pred = PredictionService(app.config["MODEL_DIR"])
     app.extensions["prediction_service"] = pred
     app.extensions["analytics_service"] = AnalyticsService(app.config["MODEL_DIR"])
 
     def register():
         if pred.load():
-            db.register_model(app.config["DATABASE_PATH"], pred.meta)
+            db.register_model(database, pred.meta)
     app.extensions["register_model"] = register
     register()  # a missing model is NOT fatal: the app starts and reports it clearly
     app.extensions["training_service"] = TrainingService(app.config, on_done=register)
@@ -45,7 +53,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     for endpoint, path, title in PAGES:
         def view(endpoint=endpoint, title=title):
             return render_template(TEMPLATES[endpoint], title=title)
-        app.add_url_rule(path, endpoint, view)
+        app.add_url_rule(path, endpoint, security.login_required(view) if endpoint in ("batch", "history") else view)
 
     @app.context_processor
     def inject():
